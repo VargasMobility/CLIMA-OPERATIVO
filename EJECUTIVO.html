@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Ejecutivo - Portal CM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f4f7f6;
+      --glass-bg: rgba(255, 255, 255, 0.95);
+      --glass-border: rgba(0, 51, 102, 0.1);
+      --accent-primary: #003366; /* Navy Blue */
+      --accent-secondary: #cc0000; /* Institutional Red */
+      --text-main: #003366;
+      --text-dim: #666666;
+      --status-ok: #28a745;
+      --status-warn: #ffca28;
+      --status-orange: #ff8800;
+      --status-crit: #d32f2f;
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      display: grid;
+      grid-template-rows: 100px 1fr 60px;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      background: var(--accent-primary);
+      color: white;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      color: white;
+    }
+
+    .brand h2 {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-top: 2px;
+    }
+
+    .clock-container {
+      text-align: right;
+    }
+
+    #clock {
+      font-size: 32px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    #date {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+    }
+
+    main {
+      position: relative;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(0, 51, 102, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-left: 4px solid var(--accent-secondary);
+      padding-left: 10px;
+      margin-bottom: 20px;
+    }
+
+    .big-metric {
+      font-size: 160px;
+      font-weight: 800;
+      line-height: 1;
+      margin: 15px 0;
+      color: var(--accent-primary);
+    }
+
+    .big-label {
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--text-dim);
+    }
+
+    .split-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .executive-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .executive-table th {
+      text-align: left;
+      padding: 12px;
+      color: var(--accent-primary);
+      border-bottom: 2px solid var(--accent-secondary);
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .executive-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: white;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      background: var(--accent-secondary);
+      color: white;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.6);
+      color: white;
+      padding: 6px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>PORTAL CM</h1>
+        <h2 id="header-title">PANEL EJECUTIVO</h2>
+      </div>
+      <div class="clock-container">
+        <p id="clock">00:00:00</p>
+        <p id="date">CARGANDO...</p>
+      </div>
+    </header>
+
+    <main id="display">
+      <!-- PANTALLA 1: CAPACITACIÓN -->
+      <div id="screen-1" class="screen active">
+        <div class="card" style="height: 100%;">
+          <span class="card-title">Porcentaje Capacitacion Santiago Aeropuerto Benito Merino Benítez</span>
+          <div class="big-metric" id="metric-1">0%</div>
+          <div class="big-label">Cumplimiento Global</div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 5 (Ahora 2): DOTACIÓN SANTIAGO -->
+      <div id="screen-2" class="screen">
+        <div class="card" style="height: 100%;">
+          <span class="card-title">Cumplimiento Dotación Santiago</span>
+          <div class="big-metric" id="metric-4">0%</div>
+          <div class="big-label">Dotación vs Requerimiento</div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 2 (Ahora 3): MOVILIZACION (Checklist & Eval) -->
+      <div id="screen-3" class="screen">
+        <div class="split-container">
+          <div class="card">
+            <span class="card-title">Cumplimiento CheckList Mes Actual</span>
+            <div class="big-metric" id="metric-2a" style="font-size: 140px;">0%</div>
+            <div class="big-label">Motorizados</div>
+          </div>
+          <div class="card">
+            <span class="card-title">Evaluacion AT</span>
+            <div class="big-metric" id="metric-2b" style="font-size: 140px;">0.0</div>
+            <div class="big-label">Satisfacción / 5.0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 3 (Ahora 4): MOVILIZACIÓN (M4) -->
+      <div id="screen-4" class="screen">
+        <div class="card" style="height: 100%;">
+          <span class="card-title">Operatividad Motorizados</span>
+          <div class="big-metric" id="metric-6">0%</div>
+          <div class="big-label">Móviles en Servicio</div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 4 (Ahora 5): SERVICIO PMR -->
+      <div id="screen-5" class="screen">
+        <div style="display: flex; flex-direction: column; height: 100%; gap: 20px;">
+          <div class="card" style="flex: 0 0 35%;">
+            <span class="card-title" style="margin-bottom: 5px;">Proyección Quiebres PMR</span>
+            <div style="font-size: 12px; color: var(--accent-primary); letter-spacing: 3px; margin-bottom: 5px;">POSIBILIDAD DE QUIEBRES POR AEROLINEA</div>
+            <div class="big-metric" id="metric-3-total" style="font-size: 120px; margin: 0;">0%</div>
+          </div>
+          <div class="card" style="flex: 1; align-items: stretch; padding: 15px 30px; overflow-y: auto;">
+            <table class="executive-table" id="proy-table">
+              <thead>
+                <tr>
+                  <th>Aerolínea</th>
+                  <th>Posibilidad Quiebre</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody style="font-size: 16px;">
+                <!-- JS Dynamic -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 6: SERVICIO A PAXS VUELOS ASISTIDOS -->
+      <div id="screen-6" class="screen">
+        <div class="card" style="height: 100%;">
+          <span class="card-title">Servicio a Paxs Vuelos Asistidos - Rendimiento Semanal</span>
+          <div class="big-metric" id="metric-5">0%</div>
+          <div class="big-label">Rendimiento Operativo</div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div style="color: var(--text-dim); font-weight: bold; letter-spacing: 2px;" id="screen-label">PANTALLA 1/3</div>
+      <div style="display: flex; gap: 15px;">
+        <button class="nav-btn" onclick="prevScreen()">ANTERIOR</button>
+        <button class="nav-btn" onclick="togglePause()" id="pause-btn">PAUSAR</button>
+        <button class="nav-btn" onclick="nextScreen()">SIGUIENTE</button>
+      </div>
+      <div id="last-update" style="color: var(--text-dim); font-size: 12px;">ACTUALIZADO: --:--</div>
+    </footer>
+  </div>
+
+  <script>
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxZpDddlwGfD3fngvHf-0GQsWnPgGwBh6NoBeqW8sCdITJ2ir62SvRuq34eda_QZlna/exec";
+    let currentIdx = 0;
+    let isPaused = false;
+    let data = null;
+
+    // Reloj
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').innerText = now.toLocaleTimeString('es-CL');
+      document.getElementById('date').innerText = now.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const SCREEN_TITLES = [
+      "Capacitacion",
+      "Dotacion Santiago",
+      "Movilizacion",
+      "Movilizacion",
+      "Servicio PMR",
+      "Servicio a Paxs Vuelos Asistidos"
+    ];
+
+    function showScreen(idx) {
+      const screens = document.querySelectorAll('.screen');
+      screens[currentIdx].classList.remove('active');
+      currentIdx = (idx + screens.length) % screens.length;
+      screens[currentIdx].classList.add('active');
+      document.getElementById('screen-label').innerText = `PANTALLA ${currentIdx + 1}/${screens.length}`;
+      document.getElementById('header-title').innerText = SCREEN_TITLES[currentIdx];
+    }
+
+    function nextScreen() { showScreen(currentIdx + 1); }
+    function prevScreen() { showScreen(currentIdx - 1); }
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pause-btn').innerText = isPaused ? 'REANUDAR' : 'PAUSAR';
+    }
+
+    setInterval(() => {
+      if (!isPaused) nextScreen();
+    }, 20000);
+
+    async function fetchData() {
+      try {
+        const response = await fetch(WEBAPP_URL + "?action=data");
+        data = await response.json();
+        renderData();
+        document.getElementById('last-update').innerText = `ACTUALIZADO: ${new Date().toLocaleTimeString('es-CL')}`;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function getColor(pct) {
+      const p = pct * 100;
+      if (p >= 98) return 'var(--status-ok)';
+      if (p >= 95) return 'var(--status-warn)';
+      if (p >= 85) return 'var(--status-orange)';
+      return 'var(--status-crit)';
+    }
+
+    function getPill(pct) {
+      const p = pct * 100;
+      if (p >= 98) return '<span class="status-pill" style="background: var(--status-ok)">EXCELENTE</span>';
+      if (p >= 95) return '<span class="status-pill" style="background: var(--status-warn)">PRECAUCIÓN</span>';
+      if (p >= 85) return '<span class="status-pill" style="background: var(--status-orange)">ALERTA</span>';
+      return '<span class="status-pill" style="background: var(--status-crit); color: white;">CRÍTICO</span>';
+    }
+
+    function renderData() {
+      if (!data || !data.ejecutivo) return;
+      const exec = data.ejecutivo;
+
+      // Screen 1
+      const p1 = parseFloat(exec.trainingPct) || 0;
+      const el1 = document.getElementById('metric-1');
+      el1.innerText = (p1 * 100).toFixed(1) + '%';
+      el1.style.color = p1 >= 0.8 ? 'var(--status-ok)' : 'var(--status-warn)';
+
+      // Screen 2
+      const p2a = parseFloat(exec.checklistMonthActual) || 0;
+      const el2a = document.getElementById('metric-2a');
+      el2a.innerText = (p2a * 100).toFixed(1) + '%';
+      el2a.style.color = p2a >= 0.8 ? 'var(--status-ok)' : 'var(--status-crit)';
+
+      const p2b = parseFloat(exec.evaluacionAt) || 0;
+      const el2b = document.getElementById('metric-2b');
+      el2b.innerText = p2b.toFixed(1);
+      el2b.style.color = p2b >= 4.0 ? 'var(--status-ok)' : 'var(--status-warn)';
+
+      // Screen 3
+      if (exec.proyQuiebres) {
+        const p3 = parseFloat(exec.proyQuiebres.total) || 0;
+        const el3 = document.getElementById('metric-3-total');
+        el3.innerText = (p3 * 100).toFixed(1) + '%';
+        el3.style.color = getColor(p3);
+
+        const tbody = document.querySelector('#proy-table tbody');
+        tbody.innerHTML = '';
+        exec.proyQuiebres.list.forEach(item => {
+          const tr = document.createElement('tr');
+          const pct = parseFloat(item.pct) || 0;
+          tr.innerHTML = `
+            <td>${item.aerolinea}</td>
+            <td style="color: ${getColor(pct)}">${(pct * 100).toFixed(1)}%</td>
+            <td>${getPill(pct)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Screen 4: Dotgen
+      const p4 = parseFloat(exec.dotgenCompliance) || 0;
+      const el4 = document.getElementById('metric-4');
+      el4.innerText = (p4 * 100).toFixed(1) + '%';
+      const pct4 = p4 * 100;
+      if (pct4 > 100) el4.style.color = '#8800ff'; // Morado
+      else if (pct4 >= 90) el4.style.color = 'var(--status-warn)'; // Amarillo
+      else if (pct4 >= 85) el4.style.color = 'var(--status-orange)'; // Naranjo
+      else el4.style.color = 'var(--status-crit)'; // Rojo
+
+      // Screen 5: Sky
+      const p5 = parseFloat(exec.skyPerformance) || 0;
+      const el5 = document.getElementById('metric-5');
+      el5.innerText = (p5 * 100).toFixed(1) + '%';
+      el5.style.color = p5 >= 0.9 ? 'var(--status-ok)' : 'var(--status-warn)';
+
+      // Screen 6: Motorizados
+      const p6 = parseFloat(exec.motorizadosOperativity) || 0;
+      const el6 = document.getElementById('metric-6');
+      el6.innerText = (p6 * 100).toFixed(1) + '%';
+      const pct6 = p6 * 100;
+      if (pct6 >= 90) el6.style.color = 'var(--status-ok)'; // Verde
+      else if (pct6 >= 85) el6.style.color = 'var(--status-warn)'; // Amarillo
+      else el6.style.color = 'var(--status-crit)'; // Rojo
+    }
+
+    fetchData();
+    setInterval(fetchData, 60000);
+  </script>
+</body>
+
+</html>
