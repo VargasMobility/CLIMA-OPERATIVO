@@ -366,6 +366,9 @@
         const response = await fetch(WEBAPP_URL + "?action=data");
         data = await response.json();
         console.log("Executive Data Received:", data.ejecutivo);
+        if (data.ejecutivo.proyQuiebres && data.ejecutivo.proyQuiebres.debug) {
+          console.log("DEBUG Row 2:", data.ejecutivo.proyQuiebres.debug);
+        }
         renderData();
         document.getElementById('last-update').innerText = `ACTUALIZADO: ${new Date().toLocaleTimeString('es-CL')}`;
       } catch (e) {
